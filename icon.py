@@ -70,8 +70,12 @@ class trayIcon:
     def run(self):
         image = self.onico if self.active else self.offico
         if self._zones:
+            def _toggle(n):
+                return lambda ic, it: self._set_zone(n, not self.is_active(n))
+            def _checked(n):
+                return lambda it: self.is_active(n)
             items = [
-                item(n, lambda ic, it, n=n: self._set_zone(n, not self.is_active(n)), checked=lambda it, n=n: self.is_active(n))
+                item(n, _toggle(n), checked=_checked(n))
                 for n in self._zones
             ] + [pystray.Menu.SEPARATOR, item('All On', self.on), item('All Off', self.off)]
             menu = pystray.Menu(*items)
