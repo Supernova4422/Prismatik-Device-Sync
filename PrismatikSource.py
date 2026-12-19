@@ -12,7 +12,7 @@ from operator import itemgetter
 
 
 class PrismatikSource(HSVSource):
-    def __init__(self, gamma_correction: float = 1.0):
+    def __init__(self, gamma_correction: float = 2.2):
         self._connection = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self._connection.connect(("127.0.0.1", 3636))
         self._connection.recv(8192)
@@ -25,6 +25,7 @@ class PrismatikSource(HSVSource):
                 config = json.load(f)
                 self._led_start = config["LedStart"]
                 self._led_end = config["LedEnd"]
+                self._gamma_correction = float(config.get("GammaCorrection", gamma_correction))
 
     def is_running(self) -> bool:
         self._connection.send(str.encode("getstatus\n"))
@@ -59,13 +60,16 @@ class PrismatikSource(HSVSource):
         """
         r, g, b = self._get_leds()
 
-        r = map(int, r)
-        g = map(int, g)
-        b = map(int, b)
+        def _mean_channel(values) -> float:
+            nums = [max(0, min(255, int(v))) for v in values]
+            if self._gamma_correction == 1.0:
+                return statistics.mean(nums) / 255.0
+            linear_mean = statistics.mean((v / 255.0) ** self._gamma_correction for v in nums)
+            return linear_mean ** (1.0 / self._gamma_correction)
 
-        r_mean = statistics.mean(r)
-        g_mean = statistics.mean(g)
-        b_mean = statistics.mean(b)
+        r_mean = _mean_channel(r)
+        g_mean = _mean_channel(g)
+        b_mean = _mean_channel(b)
 
-        h, s, v = colorsys.rgb_to_hsv(r_mean / 255, g_mean / 255, b_mean / 255)
+        h, s, v = colorsys.rgb_to_hsv(r_mean, g_mean, b_mean)
         return h, s, v
