@@ -9,7 +9,7 @@ class BoosterSink(HSVSink):
         self._value_boost = value_boost
         self._HSVSink = HSVSink 
 
-    def send(self, hue: int, saturation: int, value: int) -> None:
+    def send(self, hue: float, saturation: float, value: float) -> None:
         self._HSVSink.send(
             hue,
             min(1.0, saturation * self._saturation_boost),

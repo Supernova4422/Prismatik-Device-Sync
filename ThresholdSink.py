@@ -29,17 +29,8 @@ class ThresholdSink(HSVSink):
         self._last_set = 0, 0, 0
 
 
-    def send(self, hue: int, saturation: int, value: int) -> None:
+    def send(self, hue: float, saturation: float, value: float) -> None:
         current_set = [hue, saturation, value]
-
-        if current_set[1] < 0.05:
-            current_set[1] = 0
-
-        if current_set[2] < self._min_brightness:
-            current_set[2] = 0
-
-        if self._is_off and current_set[2] < self._min_brightness_if_off:
-            current_set[2] = 0
 
         deltas = (
             _hue_delta(self._last_set[0], current_set[0]),
@@ -48,10 +39,4 @@ class ThresholdSink(HSVSink):
         )
         if any(map(operator.gt, deltas, self._thresholds)):
             self._last_set = current_set
-
-            if current_set[2] == 0:
-                self._is_off = True
-            elif self._is_off:
-                self._is_off = False
-
             self._rgbSink.send(*current_set)

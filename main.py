@@ -8,22 +8,22 @@ from PrismatikSource import PrismatikSource
 from ThresholdSink import ThresholdSink
 
 
-def _get_razer_sink():
+def _get_razer_sink(config):
     from RazerSink import RazerSink
     return RazerSink()
 
 
-def _get_lifx_sink():
+def _get_lifx_sink(config):
     from LifxSink import LifxSink
-    return LifxSink()
+    return LifxSink(saturation_min=config["SaturationMin"])
 
 
-def _get_milight_sink():
+def _get_milight_sink(config):
     from MilightSink import MilightSink
     return MilightSink()
 
 
-def _get_openrgb_sink():
+def _get_openrgb_sink(config):
     from OpenRGBSink import OpenRGBSink
     return OpenRGBSink()
 
@@ -54,7 +54,7 @@ def _main():
         help="Type of device to sync")
     args = parser.parse_args()
 
-    sink = SINKS[args.type]()
+    sink = SINKS[args.type](config)
     if config["UseThreshold"]:
         sink = ThresholdSink(sink)
     

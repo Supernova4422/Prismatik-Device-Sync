@@ -47,7 +47,7 @@ class OpenRGBSink(HSVSink):
                     self.set_color = set_color_for(devices)
 
 
-    def send(self, hue: int, saturation: int, value: int) -> None:
+    def send(self, hue: float, saturation: float, value: float) -> None:
         rgb = hsv_to_rgb(hue, saturation, value)
         rgb = map(mul, itertools.repeat(255), rgb)
         rgb = map(round, rgb)

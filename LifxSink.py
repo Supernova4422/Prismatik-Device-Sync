@@ -18,13 +18,13 @@ def _get_bulb() -> Light:
 
 
 class LifxSink(HSVSink):
-    def __init__(self) -> None:
+    def __init__(self, saturation_min: float = 0.20) -> None:
         self.bulb = _get_bulb()
         self.bulb.set_power(True, rapid=True)
         self._is_on = True
         self._kelvin_range = [self.bulb.get_min_kelvin() + 1500, self.bulb.get_max_kelvin()]
         self._last_kelvin = 0
-        self._saturation_min = 0.20
+        self._saturation_min = saturation_min
         self._last_color = None
 
     def is_on(self, connection: socket.socket) -> bool:
@@ -32,13 +32,15 @@ class LifxSink(HSVSink):
         data: str = connection.recv(8192).decode().strip()
         return data == "status:on"
 
-    def _saturation_to_kelvin(self, saturation: int):
-        return min(1, pow(saturation / self._saturation_min, 2))
+    def _saturation_to_kelvin(self, saturation: float) -> float:
+        if self._saturation_min <= 0:
+            return 1.0 if saturation > 0 else 0.0
+        return min(1.0, pow(saturation / self._saturation_min, 2))
 
-    def _hue_to_kelvin(self, hue: int):
+    def _hue_to_kelvin(self, hue: float) -> float:
         return -abs(0.5 - hue) + 0.5
 
-    def _get_kelvin(self, hue: int, saturation: int, value: int):
+    def _get_kelvin(self, hue: float, saturation: float, value: float) -> int:
         kelvin_val = self._kelvin_range[1]
 
         hue_multiplier = self._hue_to_kelvin(hue)
@@ -53,7 +55,7 @@ class LifxSink(HSVSink):
         self._last_kelvin = round(kelvin_val)
         return self._last_kelvin
 
-    def send(self, hue: int, saturation: int, value: int) -> None:
+    def send(self, hue: float, saturation: float, value: float) -> None:
         max_val = 65535
         if value == 0:
             if self._is_on:
