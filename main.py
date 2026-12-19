@@ -15,7 +15,9 @@ def _get_razer_sink(config):
 
 def _get_lifx_sink(config):
     from LifxSink import LifxSink
-    return LifxSink(saturation_min=config["SaturationMin"])
+    default_duration_ms = round(1000 / config["RefreshRate"])
+    duration_ms = config.get("TransitionDurationMs", default_duration_ms)
+    return LifxSink(saturation_min=config["SaturationMin"], duration_ms=duration_ms)
 
 
 def _get_milight_sink(config):
