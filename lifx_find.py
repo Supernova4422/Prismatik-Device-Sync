@@ -253,14 +253,13 @@ def readin():
 async def scan(loop, discovery):
     scanner = alix.LifxScan(loop)
     ips = await scanner.scan()
-    discovery.start(listen_ip=ips[0])
-    print('Hit "Enter" to start')
-    print("Use Ctrl-C to quit")
     if not ips:
         print("LIFX controller not found!")
         return
 
     discovery.start(listen_ip=ips[0])
+    print('Hit "Enter" to start')
+    print("Use Ctrl-C to quit")
 
 MyBulbs = bulbs()
 loop = aio.get_event_loop()
@@ -274,5 +273,8 @@ except:
     pass
 finally:
     discovery.cleanup()
-    loop.remove_reader(sys.stdin)
+    try:
+        loop.remove_reader(sys.stdin)
+    except NotImplementedError:
+        pass
     loop.close()

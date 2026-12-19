@@ -1,5 +1,4 @@
 from HSVSink import HSVSink
-import socket
 import os
 import json
 from lifxlan import LifxLAN, Light
@@ -26,11 +25,6 @@ class LifxSink(HSVSink):
         self._last_kelvin = 0
         self._saturation_min = saturation_min
         self._last_color = None
-
-    def is_on(self, connection: socket.socket) -> bool:
-        self.connection.send(str.encode("getstatus\n"))
-        data: str = connection.recv(8192).decode().strip()
-        return data == "status:on"
 
     def _saturation_to_kelvin(self, saturation: float) -> float:
         if self._saturation_min <= 0:
