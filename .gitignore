@@ -1,4 +1,5 @@
 lifxConfig.json
+state.json
 .vscode/
 __pycache__/
 *.pyc
