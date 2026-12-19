@@ -1,6 +1,3 @@
-from ctypes.wintypes import RGB
-from tkinter import W
-from pyrgbdev import Razer
 from colorsys import hsv_to_rgb
 from HSVSink import HSVSink
 import itertools
@@ -8,11 +5,10 @@ import os
 import time
 import psutil
 import json
-from datetime import datetime
 from operator import mul
 
 from openrgb import OpenRGBClient
-from openrgb.utils import RGBColor, DeviceType
+from openrgb.utils import RGBColor
 
 def openRGB_running() -> bool:
     """Returns true if OpenRGB is running."""

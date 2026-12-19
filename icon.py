@@ -1,6 +1,4 @@
 import threading
-from functools import partial
-from tkinter import *
 import pystray
 from pystray import MenuItem as item
 from PIL import Image
@@ -33,15 +31,14 @@ class trayIcon:
     # Hide the window and show on the system taskbar
         image=Image.open("on.ico")
         menu=(
-            item('On', partial(self.on, self)),
-            item('Off', partial(self.off, self)),
-            item('Toggle', partial(self.toggle, self), default=True)
+            item('On', self.on),
+            item('Off', self.off),
+            item('Toggle', self.toggle, default=True)
         )
 
         self.icon=pystray.Icon(
             "name",
             image, "Use LIFX switch", menu,
-            doubleclick = partial(self.on, self)
         )
         self.icon.run()
 

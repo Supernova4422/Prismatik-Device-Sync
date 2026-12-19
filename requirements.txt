@@ -1,3 +1,9 @@
 psutil
 LifxLAN
 pyrgbdev
+# Optional / feature-specific dependencies:
+openrgb-python
+MilightWifiBridge
+pystray
+Pillow
+aiolifx
