@@ -101,6 +101,11 @@ Higher values are more expensive in regards to: computation and network usage
 However, lower values can lead to the devices looking different than the PC
 backlight.
 
+### TransitionDurationMs (optional, LIFX)
+Transition duration in milliseconds sent with each LIFX color update so frames
+blend smoothly. Defaults to `round(1000 / RefreshRate)` (set to `0` for instant
+changes).
+
 ### UseIcon
 If an icon should be added to the tray that allows turning the device on and
 off.
