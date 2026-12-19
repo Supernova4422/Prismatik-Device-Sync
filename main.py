@@ -72,15 +72,19 @@ def _main():
         config["ValueMin_On"]
     )
 
+    next_tick = time.monotonic()
     while True:
-        if use_icon and not icon.active:
-            continue
+        if not use_icon or icon.active:
+            if source.is_running():
+                hsv = source.get_hsv()
+                sink.send(*hsv)
 
-        if source.is_running():
-            hsv = source.get_hsv()
-            sink.send(*hsv)
-
-        time.sleep(delay)
+        next_tick += delay
+        sleep_time = next_tick - time.monotonic()
+        if sleep_time > 0:
+            time.sleep(sleep_time)
+        else:
+            next_tick = time.monotonic()
 
 if __name__ == "__main__":
     _main()
