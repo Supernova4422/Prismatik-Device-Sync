@@ -37,7 +37,6 @@ SINKS = {
 
 
 def _main():
-    time.sleep(10)  # Wait for Prismatik to start
     with open("config.json", "r") as f:
         config = json.load(f)
 
@@ -78,7 +77,8 @@ def _main():
 
         if source.is_running():
             hsv = source.get_hsv()
-            sink.send(*hsv)
+            if hsv is not None:
+                sink.send(*hsv)
 
         time.sleep(delay)
 
