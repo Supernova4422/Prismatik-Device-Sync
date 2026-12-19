@@ -4,21 +4,40 @@ import json
 
 from BoosterSink import BoosterSink
 from FloorSink import FloorSink
-from LifxSink import LifxSink
 from PrismatikSource import PrismatikSource
-from RazerSink import RazerSink
 from ThresholdSink import ThresholdSink
-from MilightSink import MilightSink 
-from OpenRGBSink import OpenRGBSink 
+
+
+def _get_razer_sink():
+    from RazerSink import RazerSink
+    return RazerSink()
+
+
+def _get_lifx_sink():
+    from LifxSink import LifxSink
+    return LifxSink()
+
+
+def _get_milight_sink():
+    from MilightSink import MilightSink
+    return MilightSink()
+
+
+def _get_openrgb_sink():
+    from OpenRGBSink import OpenRGBSink
+    return OpenRGBSink()
+
 
 SINKS = {
-    "razer": RazerSink, 
-    "lifx": LifxSink,
-    "milight": MilightSink,
-    "openrgb": OpenRGBSink
+    "razer": _get_razer_sink,
+    "lifx": _get_lifx_sink,
+    "milight": _get_milight_sink,
+    "openrgb": _get_openrgb_sink,
 }
 
+
 def _main():
+    time.sleep(10)  # Wait for Prismatik to start
     with open("config.json", "r") as f:
         config = json.load(f)
 
