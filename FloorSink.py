@@ -12,9 +12,12 @@ class FloorSink(HSVSink):
         self._value_min_off = value_min_off
         self._is_on = True
 
-    def send(self, hue: int, saturation: int, value: int) -> None:
-        saturation = (saturation - self._saturation_min) / (1 - self._saturation_min)
-        saturation = max(saturation, 0)
+    def send(self, hue: float, saturation: float, value: float) -> None:
+        if self._saturation_min >= 1.0:
+            saturation = 0.0
+        else:
+            saturation = (saturation - self._saturation_min) / (1 - self._saturation_min)
+            saturation = max(saturation, 0.0)
 
         if self._is_on and value <= self._value_min_off:
             value = 0

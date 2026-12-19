@@ -10,7 +10,7 @@ class RazerSink(HSVSink):
         self._sdk = Razer.sdk()
         self._sdk.connect()
 
-    def send(self, hue: int, saturation: int, value: int) -> None:
+    def send(self, hue: float, saturation: float, value: float) -> None:
         rgb = hsv_to_rgb(hue, saturation, value)
         rgb = map(mul, itertools.repeat(255), rgb)
         rgb = map(round, rgb)

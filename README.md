@@ -82,6 +82,7 @@ considered.
   * LedStart is the index of the first LED to consider (counting begins from
   0). 
   * LedEnd is the index of the last LED to consider. 
+  * GammaCorrection is an optional gamma value used to linearize LED RGB values before averaging (default `2.2`; set to `1.0` to average raw RGB values).
 This is useful in cases where the device is situated in a place near an edge,
 for instance if your smart light is on the left of the monitor.
 
@@ -149,6 +150,6 @@ light to control with the addon.
 Including the IP Address and Mac Address is more reliable.
 
 ## OpenRGBConfig.json
-There is only one parameter, `device_ids` which is an array of integers. These
+There is only one parameter, `device_id` which is an array of integers. These
 are the ids of the devices this addon controls (the first device listed in 
 OpenRGB is 0).
