@@ -20,8 +20,8 @@ def _get_bulb() -> Light:
 class LifxSink(HSVSink):
     def __init__(self) -> None:
         self.bulb = _get_bulb()
-        self._is_on = False
         self.bulb.set_power(True, rapid=True)
+        self._is_on = True
         self._kelvin_range = [self.bulb.get_min_kelvin() + 1500, self.bulb.get_max_kelvin()]
         self._last_kelvin = 0
         self._saturation_min = 0.20
@@ -55,6 +55,12 @@ class LifxSink(HSVSink):
 
     def send(self, hue: int, saturation: int, value: int) -> None:
         max_val = 65535
+        if value == 0:
+            if self._is_on:
+                self.bulb.set_power(False, rapid=True)
+                self._is_on = False
+            return
+
         current_set = (
             round(hue * max_val),
             round(saturation * max_val),
@@ -66,7 +72,6 @@ class LifxSink(HSVSink):
             self.bulb.set_color(current_set, rapid=True)
             self._last_color = current_set
 
-        if value == 0 and self._is_on:
-            self.bulb.set_power(False, rapid=True)
-        if value != 0 and not self._is_on:
+        if not self._is_on:
             self.bulb.set_power(True, rapid=True)
+            self._is_on = True
