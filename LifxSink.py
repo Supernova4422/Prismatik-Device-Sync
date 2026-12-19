@@ -3,22 +3,22 @@ import os
 import json
 from lifxlan import LifxLAN, Light
 
-def _get_bulb() -> Light:
+def _get_bulb(mac_address=None, ip_address=None) -> Light:
+    if mac_address and ip_address:
+        return Light(mac_address, ip_address)
     lifxlan = LifxLAN()
     configFilepath = "lifxConfig.json"
     if os.path.exists(configFilepath):
         with open(configFilepath, 'r') as f:
             config = json.load(f)[0]
-            bulb = Light(config['mac_address'], config['ip_address'])
-    else:
-        bulbs = lifxlan.get_color_lights()
-        bulb: Light = bulbs[0]
-    return bulb
+            if config.get('mac_address') and config.get('ip_address'):
+                return Light(config['mac_address'], config['ip_address'])
+    return lifxlan.get_color_lights()[0]
 
 
 class LifxSink(HSVSink):
-    def __init__(self, saturation_min: float = 0.20, duration_ms: int = 0) -> None:
-        self.bulb = _get_bulb()
+    def __init__(self, saturation_min: float = 0.20, duration_ms: int = 0, mac_address=None, ip_address=None) -> None:
+        self.bulb = _get_bulb(mac_address, ip_address)
         self.bulb.set_power(True, rapid=True)
         self._is_on = True
         self._kelvin_range = [self.bulb.get_min_kelvin() + 1500, self.bulb.get_max_kelvin()]
@@ -26,6 +26,10 @@ class LifxSink(HSVSink):
         self._saturation_min = saturation_min
         self._duration_ms = max(0, int(duration_ms))
         self._last_color = None
+
+    def reset_cache(self) -> None:
+        self._last_color = None
+        self._is_on = False
 
     def _saturation_to_kelvin(self, saturation: float) -> float:
         if self._saturation_min <= 0:
