@@ -36,6 +36,27 @@ SINKS = {
 }
 
 
+def build_sink(device_sink, config):
+    sink = device_sink
+    if config["UseThreshold"]:
+        sink = ThresholdSink(sink)
+
+    sink = FloorSink(
+        sink,
+        config["SaturationMin"],
+        config["ValueMin_Off"],
+        config["ValueMin_On"]
+    )
+
+    sink = BoosterSink(
+        sink,
+        config["SaturationBoost"],
+        config["ValueBoost"]
+    )
+
+    return sink
+
+
 def _main():
     time.sleep(10)  # Wait for Prismatik to start
     with open("config.json", "r") as f:
@@ -55,22 +76,7 @@ def _main():
         help="Type of device to sync")
     args = parser.parse_args()
 
-    sink = SINKS[args.type]()
-    if config["UseThreshold"]:
-        sink = ThresholdSink(sink)
-    
-    sink = BoosterSink(
-        sink,
-        config["SaturationBoost"],
-        config["ValueBoost"]
-    )
-
-    sink = FloorSink(
-        sink, 
-        config["SaturationMin"],
-        config["ValueMin_Off"],
-        config["ValueMin_On"]
-    )
+    sink = build_sink(SINKS[args.type](), config)
 
     while True:
         if use_icon and not icon.active:
